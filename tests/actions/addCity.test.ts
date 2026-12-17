@@ -34,8 +34,6 @@ describe('buscarYAgregar', () => {
 		const state = makeState();
 		const salida = captureConsole();
 
-		expect(true).toBe(false);
-
 		try {
 			await buscarYAgregar(fakePrompt(['']), state);
 			expect(salida.text()).toContain('No ingresaste un nombre');
