@@ -27,6 +27,7 @@ export function mostrarMenu(ciudadCount: number, unidad: "C" | "F"): void {
     "  3. Buscar y agregar ciudad",
     "  4. Eliminar ciudad",
     "  5. Establecer ciudad default",
+    "  6. Pronóstico 7 días (todas las ciudades)",
     `  8. Ajustes (°${unidad})`,
     "  9. Salir",
     "════════════════════════════════════════",

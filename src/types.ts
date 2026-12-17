@@ -30,4 +30,19 @@ export interface ForecastResponse {
   current?: {
     temperature_2m?: number;
   };
+  daily?: {
+    time?: string[];
+    temperature_2m_max?: number[];
+    temperature_2m_min?: number[];
+    weathercode?: number[];
+    precipitation_probability_max?: Array<number | null>;
+  };
+}
+
+export interface DailyForecast {
+  fecha: string;
+  max: number;
+  min: number;
+  codigo: number;
+  probLluvia: number | null;
 }

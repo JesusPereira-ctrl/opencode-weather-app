@@ -5,8 +5,16 @@ import {
   defaultConfig,
   cityKey,
 } from "./src/store.ts";
-import { getCoordinates, getWeather, formatTemp, cityLabel } from "./src/weather.ts";
-import { green, red, yellow } from "./src/colors.ts";
+import {
+  getCoordinates,
+  getWeather,
+  getWeeklyForecast,
+  formatTemp,
+  formatFecha,
+  descripcionClima,
+  cityLabel,
+} from "./src/weather.ts";
+import { cyan, green, red, yellow } from "./src/colors.ts";
 import type { City, Config } from "./src/types.ts";
 
 async function main(): Promise<void> {
@@ -34,6 +42,9 @@ async function main(): Promise<void> {
           break;
         case "5":
           config = await establecerDefault(prompt, config);
+          break;
+        case "6":
+          await pronostico7Dias(config);
           break;
         case "8":
           config = await ajustes(config);
@@ -108,6 +119,43 @@ async function climaTodas(config: Config): Promise<void> {
   }
   for (const city of config.ciudades) {
     await mostrarClima(city, config);
+  }
+}
+
+async function pronostico7Dias(config: Config): Promise<void> {
+  if (config.ciudades.length === 0) {
+    console.log(
+      red("  No hay ciudades guardadas. Usa la opción 3 para agregar una."),
+    );
+    return;
+  }
+  for (const city of config.ciudades) {
+    await mostrarPronostico(city, config);
+    console.log("");
+  }
+}
+
+async function mostrarPronostico(city: City, config: Config): Promise<void> {
+  try {
+    const dias = await getWeeklyForecast(city, config.unidad);
+    if (dias === null) {
+      console.log(
+        red(`  No se pudo obtener el pronóstico de ${cityLabel(city)}.`),
+      );
+      return;
+    }
+    console.log(`  Pronóstico 7 días — ${cityLabel(city)}`);
+    for (const dia of dias) {
+      const fecha = yellow(formatFecha(dia.fecha)).padEnd(15);
+      const temp = `${formatTemp(dia.max, config.unidad)} / ${formatTemp(dia.min, config.unidad)}`.padEnd(21);
+      const clima = descripcionClima(dia.codigo).padEnd(23);
+      const lluvia =
+        dia.probLluvia !== null ? cyan(`${dia.probLluvia}% lluvia`) : "";
+      console.log(`    ${fecha}${temp}${clima}${lluvia}`);
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "error desconocido";
+    console.log(red(`  Error al consultar ${cityLabel(city)}: ${msg}`));
   }
 }
 
