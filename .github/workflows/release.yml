@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.5
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bun-target: bun-linux-x64
+            asset: weather-cli-linux
+          - os: macos-latest
+            bun-target: bun-darwin-arm64
+            asset: weather-cli-macos-arm64
+          - os: windows-latest
+            bun-target: bun-windows-x64
+            asset: weather-cli-windows.exe
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Bun (release oficial en GitHub)
+        run: |
+          curl -fsSL -o bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/${{ matrix.bun-target }}.zip"
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q bun.zip
+          else
+            powershell -Command "Expand-Archive -Force bun.zip ."
+          fi
+          mkdir -p "$HOME/.bun/bin"
+          cp "${{ matrix.bun-target }}/bun"* "$HOME/.bun/bin/"
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+
+      - run: bun install --frozen-lockfile
+
+      # Ejecuta los tests y luego compila, como pediste
+      - run: bun run build
+
+      - name: Renombrar binario
+        run: |
+          for f in weather-cli weather-cli.exe; do
+            [ -f "$f" ] && mv "$f" "${{ matrix.asset }}"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Leer versión
+        id: version
+        run: echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+      - name: Crear o actualizar release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="v${{ steps.version.outputs.version }}"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" dist/* --clobber
+          else
+            gh release create "$VERSION" dist/* --title "$VERSION" --generate-notes
+          fi
