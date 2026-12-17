@@ -2,20 +2,27 @@
 
 ## What this is
 
-Weather CLI app in progress (goal stated in `README.md`, written in Spanish): an interactive
+Weather CLI app (goal stated in `README.md`, written in Spanish): an interactive
 console app where the user picks options from a menu (default city, list of saved cities,
-search/add, delete, set default, °C settings, exit) and, ultimately, ships as a compiled
-executable binary.
+search/add, delete, set default, 7-day forecast, °C/°F settings, exit) and, ultimately,
+ships as a compiled executable binary.
 
-- Entry point: `index.ts` (currently just a stub — `console.log("Hello via Bun!")`).
+- Entry point: `src/index.ts` (real app — loads config, renders menu, dispatches to actions).
 - Stack: **Bun** + **OpenMeteo** (no framework, no tests yet, no CI).
 - The two-step HTTP flow is documented in `README.md`: geocoding
   (`geocoding-api.open-meteo.com/v1/search`) → forecast (`api.open-meteo.com/v1/forecast`).
+- Source is split into layers under `src/`: `actions/` (menu operations),
+  `presentation/` (menu, input, output), `storage/` (cities/settings persistence),
+  `types/`, `api/` (OpenMeteo), `utils/` (format, constants, colors).
+- Persisted data lives in the user config dir (`%APPDATA%/weather-cli`, etc.) as
+  `cities.json` + `settings.json`; a legacy single `config.json` is migrated on startup.
 
 ## Commands
 
-- Run: `bun index.ts`
-- Typecheck (the only script): `bun run typecheck` → runs `bun check`. Verified passing.
+- Run: `bun run start` (or `bun run src/index.ts`)
+- Dev (watch): `bun run dev`
+- Build binary: `bun run build` → `bun build --compile src/index.ts --outfile weather-cli`
+- Typecheck: `bun check` (there is no `typecheck` script in `package.json`). Verified passing.
 - Tests: none exist yet; when adding them use `bun test` (`bun:test`), not jest/vitest.
 - Install deps: `bun install` (lockfile is `bun.lock`).
 
