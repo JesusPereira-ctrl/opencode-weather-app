@@ -4,9 +4,12 @@
 	"type": "module",
 	"private": true,
 	"scripts": {
-		"build": "bun build --compile src/index.ts --outfile weather-cli",
+		"build": "bun test tests && bun build --compile src/index.ts --outfile weather-cli",
 		"start": "bun run src/index.ts",
-		"dev": "bun run src/index.ts --watch"
+		"dev": "bun run src/index.ts --watch",
+		"test": "bun test tests",
+		"test:watch": "bun test --watch tests",
+		"test:coverage": "bun test --coverage tests"
 	},
 	"devDependencies": {
 		"@types/bun": "latest"

@@ -29,6 +29,20 @@ https://api.open-meteo.com/v1/forecast?latitude=45.41117&longitude=-75.69812&cur
 bun init
 ```
 
+## Testing
+
+Los tests usan el propio Bun (`bun:test`) y viven en la carpeta `tests/`.
+
+```bash
+bun test              # o: bun run test
+bun run test:watch    # reejecuta al cambiar archivos
+bun run test:coverage # con reporte de cobertura
+bun check             # comprueba los tipos
+```
+
+El comando `bun run build` ejecuta primero todos los tests y **solo compila el
+binario si pasan**. Si algún test falla, no se genera `weather-cli`.
+
 ### Ejemplo del menú
 
 Esta es la apariencia que deseamos crear
