@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
+import { red } from "./colors.ts";
 import type { Config } from "./types.ts";
 
 function configDir(): string {
@@ -42,7 +43,9 @@ export async function loadConfig(): Promise<Config> {
     return { ciudades, defaultKey, unidad };
   } catch {
     console.log(
-      "  Aviso: la configuración estaba dañada. Se usará una configuración nueva.",
+      red(
+        "  Aviso: la configuración estaba dañada. Se usará una configuración nueva.",
+      ),
     );
     return defaultConfig();
   }
